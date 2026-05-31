@@ -1,9 +1,81 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <title>
-            COMP 322 Website
-        </title>
-    </head>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />  <!-- makes sure special characters display correctly -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />  <!-- Makes the page be able tp show well on mobile -->
+  <title>The Bulletin</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
 
+<!-- Everything the user actually sees -->
+<body>
+
+<header class="header">
+  <p class="header-kicker">Five Points District</p>
+  <h1 class="header-title">The Bulletin</h1>
+  <p class="header-sub">Your neighborhood's shared voice</p>
+</header>
+
+<!-- Links to switch between pages -->
+<nav class="tab-bar">
+  <a href="index.html" class="tab active">Issues</a>
+  <a href="events.html" class="tab">Events</a>
+</nav>
+
+<!-- Holds the filter chips and the "Report an issue" button side by side using flexbox in CSS-->
+<div class="controls">
+  <div class="filters">
+    <button class="chip active" data-filter="all">All</button>
+    <button class="chip" data-filter="safety">Safety</button>
+    <button class="chip" data-filter="infra">Infrastructure</button>
+    <button class="chip" data-filter="green">Green space</button>
+    <button class="chip" data-filter="noise">Noise</button>
+  </div>
+  <!-- Holds the sorting values -->
+  <div class="controls-right">
+      <select class="sort-select" id="sort-select">
+        <option value="votes">Top voted</option>
+        <option value="newest">Newest first</option>
+        <option value="oldest">Oldest first</option>
+      </select>
+      <button class="post-btn" id="open-form-btn">+ Report an issue</button>
+    </div>
+  </div>
+</div>
+
+<main class="issues-list" id="issues-list"></main>
+
+<!-- Report Form Overlay: Hidden by default using the "hidden" class, JS removes "hidden" when the post button is clicked-->
+<div class="overlay hidden" id="overlay">
+  <div class="form-box">
+    <h2 class="form-title">Report an issue</h2>
+
+    <!-- Issue form inputs -->
+    <label for="inp-title">Title</label>
+    <input type="text" id="inp-title" placeholder="Describe the issue briefly…" />
+
+    <label for="inp-category">Category</label>
+    <select id="inp-category">
+      <option value="safety">Safety</option>
+      <option value="infra">Infrastructure</option>
+      <option value="green">Green space</option>
+      <option value="noise">Noise</option>
+    </select>
+
+    <label for="inp-details">Details</label>
+    <textarea id="inp-details" placeholder="Location, how often, who's affected…"></textarea>
+
+    <label for="inp-author">Your name</label>
+    <input type="text" id="inp-author" placeholder="e.g. Aniya W." />
+
+    <!-- Buttons to cancel or submit the issue -->
+    <div class="form-actions">
+      <button class="btn-cancel" id="cancel-btn">Cancel</button>
+      <button class="btn-submit" id="submit-btn">Post to Community</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
 </html>

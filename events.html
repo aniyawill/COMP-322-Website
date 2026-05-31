@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<!--page setup and links to the CSS file -->
+<head> 
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Events @ The Bulletin</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<!-- Everything the user actually sees (in the body) -->
+<body>
+    <!-- Header section at the top of the page -->
+    <header class="header">
+        <p class="header-kicker">Five Points District</p>
+        <h1 class="header-title">The Bulletin</h1>
+        <p class="header-sub">Your neighborhood's Events</p>
+    </header>
+
+    <!-- Links to switch between pages -->
+    <nav class="tab-bar">
+        <a href="index.html" class="tab">Issues</a>
+        <a href="events.html" class="tab active">Events</a>
+    </nav>
+
+     <!-- intro text and button to add a new event -->
+    <div class="controls">
+        <p class="events-intro">Upcoming Events in Five Points</p>
+        <button class="post-btn" id="open-event-form-btn">+ Post an Event</button>
+    </div>
+
+     <!-- Where all posted events will show -->
+    <main class="issues-list" id="events-list"></main>
+
+    <!-- form for creating a new event -->
+    <div class="overlay hidden" id="event-overlay">
+        <div class="form-box">
+            <h2 class="form-title">Post an Event</h2>
+
+            <!-- Event form inputs -->
+            <label for="evt-title">Event title</label>
+            <input type="text" id="evt-title" placeholder="e.g. Park Cleanup Day" />
+
+            <label for="evt-date">Date</label>
+            <input type="date" id="evt-date" />
+
+            
+            <label for="evt-location">Location</label>
+            <input type="text" id="evt-location" placeholder="e.g. Maplewood Park, East Entrance" />
+
+            <label for="evt-details">Description</label>
+            <textarea id="evt-details" placeholder="What's happening? Who should come?"></textarea>
+            
+            <label for="evt-author">Your name</label>
+            <input type="text" id="evt-author" placeholder="e.g. Aniya W." />
+            
+            <!-- Buttons to cancel or submit the event -->
+            <div class="form-actions">
+                <button class="btn-cancel" id="cancel-event-btn">Cancel</button>
+                <button class="btn-submit" id="submit-event-btn">Post Event</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="events.js"></script>
+</body>
+</html>
