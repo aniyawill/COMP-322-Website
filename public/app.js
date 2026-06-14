@@ -87,7 +87,7 @@ function render() {
     </div>
   `).join('');
 
-  // Attach vote listeners after injecting HTML
+  // Attach vote listeners after injecting HTML 
   container.querySelectorAll('.vote-btn').forEach(btn => {
     btn.addEventListener('click', handleVote);
   });
