@@ -11,12 +11,9 @@ let activeFilter = 'all';
 let activeSort   = 'votes';
 
 
-// ============================================
-//  LOAD ISSUES FROM SERVER
-//  Replaces the old localStorage load at the top
-//  fetch() sends a GET request to Express
-//  which returns all the issues as JSON
-// ============================================
+//  load issues from the server,
+//  fetch() sends a GET request to Express which returns all the issues as JSON
+
 function loadIssues() {
   fetch('/api/issues')
     .then(res => res.json())
@@ -28,11 +25,10 @@ function loadIssues() {
 }
 
 
-// ============================================
+
 //  RENDER
-//  Same as before — reads issues array,
-//  filters, sorts, builds cards
-// ============================================
+//  reads issues array, filters, sorts, builds cards
+
 function render() {
   const container = document.getElementById('issues-list');
 
