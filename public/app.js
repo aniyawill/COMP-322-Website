@@ -5,7 +5,7 @@ const TAG_LABELS = {
   noise:  'Noise',
 };
 
-// issues starts empty — loaded from the server
+// issues starts empty — loaded from the server 
 let issues       = [];
 let activeFilter = 'all';
 let activeSort   = 'votes';
