@@ -25,9 +25,8 @@ function loadIssues() {
 }
 
 
-
-//  RENDER
-//  reads issues array, filters, sorts, builds cards
+//  RENDER 
+//  reads issues array, filters, sorts, builds cards 
 
 function render() {
   const container = document.getElementById('issues-list');
