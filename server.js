@@ -1,3 +1,4 @@
+// The Bulletin — Express Server
 // imports
 const express = require('express');
 const app = express();

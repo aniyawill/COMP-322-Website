@@ -1,3 +1,5 @@
+// The Bulletin — app.js
+
 const TAG_LABELS = {
   safety: 'Safety',
   infra:  'Infrastructure',

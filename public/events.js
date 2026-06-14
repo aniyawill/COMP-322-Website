@@ -1,3 +1,4 @@
+// The Bulletin — Frontend Events Logic
 // events starts empty — loaded from server
 let events = [];
 
