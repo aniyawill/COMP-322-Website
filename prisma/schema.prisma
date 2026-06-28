@@ -1,0 +1,30 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Issue {
+  id        Int      @id @default(autoincrement())
+  title     String
+  details   String   @default("No additional details provided.")
+  tag       String
+  votes     Int      @default(0)
+  voted     String?
+  author    String   @default("Anonymous")
+  date      String
+  createdAt DateTime @default(now())
+}
+
+model Event {
+  id        Int      @id @default(autoincrement())
+  title     String
+  date      String
+  location  String   @default("Location TBD")
+  details   String   @default("No description provided.")
+  author    String   @default("Anonymous")
+  createdAt DateTime @default(now())
+}

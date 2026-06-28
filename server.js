@@ -1,194 +1,203 @@
-// The Bulletin — Express Server
-// imports
+//server.js file
+//Load environment variables from .env file
+require('dotenv').config();
+
 const express = require('express');
-const app = express();
-const PORT = 3000;
+const { PrismaClient } = require('@prisma/client')
+const { withAccelerate } = require('@prisma/extension-accelerate')
 
+// Create the Express app and Prisma client
+const app    = express();
+const prisma = new PrismaClient({
+  datasourceUrl: process.env.DATABASE_URL,
+}).$extends(withAccelerate())
+const PORT   = 3000;
 
-
-// middleware
-// Parses incoming JSON request bodies without this req.body would be undefined on POST requests
 app.use(express.json());
 
-// logging middleware
-// Logs the method (GET/POST) and the URL path
+//Logs every request method and URL to the terminal
 app.use((req, res, next) => {
   console.log(`${req.method} ${req.url}`);
-  next(); // pass control to the next handler
+  next();
 });
 
-// Serves static files (HTML, CSS, JS) from the public folder
 app.use(express.static('public'));
 
-
-
-//In-Memory data, this replaces localStorage 
-let issues = [
-  {
-    id: 1,
-    title: 'Broken streetlight on Elm & 4th',
-    details: 'The streetlight has been out for three weeks. Very dark at night — feels unsafe for pedestrians.',
-    tag: 'safety',
-    votes: 42,
-    author: 'Maria R.',
-    date: 'May 27',
-    voted: null,
-  },
-  {
-    id: 2,
-    title: 'Pothole on Birch Lane getting worse',
-    details: "Grown significantly after last week's rain. Cyclists have reported near-misses near number 220.",
-    tag: 'infra',
-    votes: 31,
-    author: 'James K.',
-    date: 'May 26',
-    voted: null,
-  },
-  {
-    id: 3,
-    title: 'Dog waste bins needed at Maplewood Park',
-    details: 'No bin stations near the east entrance. Owners are leaving waste on the path.',
-    tag: 'green',
-    votes: 28,
-    author: 'Sara C.',
-    date: 'May 24',
-    voted: null,
-  },
-  {
-    id: 4,
-    title: 'Late-night noise from Oak St. Bar',
-    details: 'Live music past 1am on weekdays. Multiple residents on the block have been affected.',
-    tag: 'noise',
-    votes: 19,
-    author: 'Tom B.',
-    date: 'May 22',
-    voted: null,
-  },
-];
-let issueNextId = 5;
-
-let events = [
-  {
-    id: 1,
-    title: 'Town Hall Meeting',
-    date: '2026-06-04',
-    location: 'Community Center, Room 2',
-    details: 'Monthly town hall open to all residents. Agenda includes road repairs and the new park proposal.',
-    author: 'District Office',
-  },
-  {
-    id: 2,
-    title: 'Park Cleanup Day',
-    date: '2026-06-08',
-    location: 'Maplewood Park, East Entrance',
-    details: 'Bring gloves and good spirits! Bags and tools provided. All ages welcome.',
-    author: 'Sara C.',
-  },
-  {
-    id: 3,
-    title: 'Farmers Market',
-    date: '2026-06-15',
-    location: 'Oak Street Plaza',
-    details: 'Weekly market with local produce, baked goods, and crafts. Free entry.',
-    author: 'Market Committee',
-  },
-];
-let eventNextId = 4;
-
-
-//  Issues routes
-
-// GET /api/issues — return all issues
-app.get('/api/issues', (req, res) => {
-  res.json(issues);
+//GET all issues from the database, newest first
+app.get('/api/issues', async (req, res) => {
+  try {
+    const issues = await prisma.issue.findMany({
+      orderBy: { createdAt: 'desc' },
+    });
+    res.json(issues);
+  } catch (err) {
+    console.error('GET /api/issues error:', err);
+    res.status(500).json({ error: 'Failed to fetch issues' });
+  }
 });
 
-// POST /api/issues — add a new issue
-app.post('/api/issues', (req, res) => {
+//POST a new issue to the database
+app.post('/api/issues', async (req, res) => {
   const { title, details, tag, author } = req.body;
 
-  const today = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-
-  const newIssue = {
-    id: issueNextId++,
-    title,
-    details: details || 'No additional details provided.',
-    tag,
-    votes: 0,
-    author: author || 'Anonymous',
-    date: today,
-    voted: null,
-  };
-
-  issues.unshift(newIssue);   // add to front of array
-  res.status(201).json(newIssue); // send back the created issue
-});
-
-// POST /api/issues/:id/vote — updates vote count for one issue
-app.post('/api/issues/:id/vote', (req, res) => {
-  const id  = parseInt(req.params.id);   // get id from the URL
-  const dir = req.body.dir;              // 'up' or 'down' from the request body
-
-  const issue = issues.find(i => i.id === id);
-  if (!issue) {
-    return res.status(404).json({ error: 'Issue not found' });
+  if (!title || title.trim() === '') {
+    return res.status(400).json({ error: 'Title is required' });
   }
 
-  // voting logic
-  if (issue.voted === dir) {
-    issue.votes += dir === 'up' ? -1 : 1;
-    issue.voted = null;
-  } else {
-    if (issue.voted === 'up')   issue.votes--;
-    if (issue.voted === 'down') issue.votes++;
-    issue.votes += dir === 'up' ? 1 : -1;
-    issue.voted = dir;
+  const validTags = ['safety', 'infra', 'green', 'noise'];
+  if (!validTags.includes(tag)) {
+    return res.status(400).json({ error: 'Invalid category tag' });
   }
 
-  res.json(issue); // send back the updated issue
+  try {
+    const today = new Date().toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+    });
+
+    const newIssue = await prisma.issue.create({
+      data: {
+        title:   title.trim(),
+        details: details?.trim() || 'No additional details provided.',
+        tag,
+        votes:   0,
+        author:  author?.trim() || 'Anonymous',
+        date:    today,
+        voted:   null,
+      },
+    });
+
+    res.status(201).json(newIssue);
+  } catch (err) {
+    console.error('POST /api/issues error:', err);
+    res.status(500).json({ error: 'Failed to create issue' });
+  }
 });
 
+// POST a vote (up or down) on a specific issue
+app.post('/api/issues/:id/vote', async (req, res) => {
+  const id  = parseInt(req.params.id);
+  const { dir } = req.body;
 
+  if (dir !== 'up' && dir !== 'down') {
+    return res.status(400).json({ error: 'Invalid vote direction' });
+  }
 
-// Event routes
+  try {
+    const issue = await prisma.issue.findUnique({
+      where: { id },
+    });
 
+    if (!issue) {
+      return res.status(404).json({ error: 'Issue not found' });
+    }
 
-// GET /api/events — return all events
-app.get('/api/events', (req, res) => {
-  res.json(events);
+    let newVotes = issue.votes;
+    let newVoted = issue.voted;
+
+    if (issue.voted === dir) {
+      newVotes += dir === 'up' ? -1 : 1;
+      newVoted  = null;
+    } else {
+      if (issue.voted === 'up')   newVotes--;
+      if (issue.voted === 'down') newVotes++;
+      newVotes += dir === 'up' ? 1 : -1;
+      newVoted  = dir;
+    }
+
+    const updatedIssue = await prisma.issue.update({
+      where: { id },
+      data:  { votes: newVotes, voted: newVoted },
+    });
+
+    res.json(updatedIssue);
+  } catch (err) {
+    console.error('POST /api/issues/:id/vote error:', err);
+    res.status(500).json({ error: 'Failed to update vote' });
+  }
 });
 
-// POST /api/events — add a new event
-app.post('/api/events', (req, res) => {
+//GET all events from the database, sorted by date
+app.get('/api/events', async (req, res) => {
+  try {
+    const events = await prisma.event.findMany({
+      orderBy: { date: 'asc' },
+    });
+    res.json(events);
+  } catch (err) {
+    console.error('GET /api/events error:', err);
+    res.status(500).json({ error: 'Failed to fetch events' });
+  }
+});
+
+//POST a new event to the database
+app.post('/api/events', async (req, res) => {
   const { title, date, location, details, author } = req.body;
 
-  const newEvent = {
-    id: eventNextId++,
-    title,
-    date,
-    location: location || 'Location TBD',
-    details: details || 'No description provided.',
-    author: author || 'Anonymous',
-  };
+  if (!title || title.trim() === '') {
+    return res.status(400).json({ error: 'Event title is required' });
+  }
 
-  events.push(newEvent);
-  res.status(201).json(newEvent);
+  if (!date) {
+    return res.status(400).json({ error: 'Event date is required' });
+  }
+
+  try {
+    const newEvent = await prisma.event.create({
+      data: {
+        title:    title.trim(),
+        date,
+        location: location?.trim() || 'Location TBD',
+        details:  details?.trim()  || 'No description provided.',
+        author:   author?.trim()   || 'Anonymous',
+      },
+    });
+
+    res.status(201).json(newEvent);
+  } catch (err) {
+    console.error('POST /api/events error:', err);
+    res.status(500).json({ error: 'Failed to create event' });
+  }
 });
 
-// 404 Handler
+//DELETE a specific issue by id
+app.delete('/api/issues/:id', async (req, res) => {
+  const id = parseInt(req.params.id);
+  try {
+    await prisma.issue.delete({ where: { id } });
+    res.json({ message: 'Issue deleted' });
+  } catch (err) {
+    console.error('DELETE /api/issues/:id error:', err);
+    res.status(500).json({ error: 'Failed to delete issue' });
+  }
+});
+
+//DELETE a specific event by id
+app.delete('/api/events/:id', async (req, res) => {
+  const id = parseInt(req.params.id);
+  try {
+    await prisma.event.delete({ where: { id } });
+    res.json({ message: 'Event deleted' });
+  } catch (err) {
+    console.error('DELETE /api/events/:id error:', err);
+    res.status(500).json({ error: 'Failed to delete event' });
+  }
+});
+
+// Catch any request to a route that doesn't exist
 app.use((req, res, next) => {
-  res.status(404).json({ error: `Route not found: ${req.method} ${req.url}` });
+  res.status(404).json({
+    error: `Route not found: ${req.method} ${req.url}`,
+  });
 });
 
-
-// 500 handler
+// Catch unexpected server errors
 app.use((err, req, res, next) => {
   console.error('Server error:', err.message);
   res.status(500).json({ error: 'Something went wrong on the server.' });
 });
 
-
-// start server
+// Start the server on port 3000
 app.listen(PORT, () => {
   console.log(`Server running at http://localhost:${PORT}`);
 });

@@ -1,4 +1,4 @@
-// The Bulletin — app.js
+// The Bulletin: app.js
 
 const TAG_LABELS = {
   safety: 'Safety',
